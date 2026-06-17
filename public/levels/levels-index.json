@@ -1,0 +1,39 @@
+{
+  "totalLevels": 40,
+  "chapters": [
+    {
+      "id": 1,
+      "name": "童年物件",
+      "emoji": "🎮",
+      "levels": [1, 10],
+      "unlockStars": 0
+    },
+    {
+      "id": 2,
+      "name": "校园记忆",
+      "emoji": "📚",
+      "levels": [11, 20],
+      "unlockStars": 30
+    },
+    {
+      "id": 3,
+      "name": "流行文化",
+      "emoji": "🎬",
+      "levels": [21, 30],
+      "unlockStars": 60
+    },
+    {
+      "id": 4,
+      "name": "生活琐事",
+      "emoji": "🏠",
+      "levels": [31, 40],
+      "unlockStars": 90
+    }
+  ],
+  "milestones": [
+    { "at": 5, "text": "初次尝试" },
+    { "at": 10, "text": "渐入佳境" },
+    { "at": 20, "text": "熟能生巧" },
+    { "at": 30, "text": "炉火纯青" }
+  ]
+}

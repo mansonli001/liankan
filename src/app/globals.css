@@ -2,26 +2,115 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-background;
+  color: #251917;
+  /* 正文默认用清晰系统无衬线体，保证长段落可读；标题/词块再显式走像素字体 */
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', var(--font-zcool), sans-serif;
+  font-weight: 450;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  min-height: max(884px, 100dvh);
+  overflow-x: hidden;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* ===== 像素工具类（8-bit Nostalgia / zip1） ===== */
+
+/* 扫描线质感叠层 */
+.scanlines::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.04) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.02));
+  background-size: 100% 4px, 3px 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* 词块区域排除扫描线，保证文字清晰 */
+.no-scanlines {
+  position: relative;
+}
+
+/* 四边黑色像素描边 */
+.pixel-border {
+  box-shadow:
+    0 -3px 0 0 #000,
+    0 3px 0 0 #000,
+    -3px 0 0 0 #000,
+    3px 0 0 0 #000;
+}
+
+/* 右下硬阶梯阴影 */
+.pixel-shadow {
+  box-shadow: 4px 4px 0 0 #000;
+}
+.pixel-shadow-sm {
+  box-shadow: 2px 2px 0 0 #000;
+}
+.pixel-shadow-lg {
+  box-shadow: 6px 6px 0 0 #000;
+}
+
+/* 按下下沉物理反馈 */
+.pixel-shadow-active:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 #000;
+}
+.pixel-shadow-active:disabled {
+  transform: none;
+}
+
+/* 像素字描边（3D 块体效果） */
+.pixel-text-stroke {
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* 像素星星 */
+.pixel-star {
+  color: #ffd700;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* 阶梯进度条填充（steps 抖动） */
+@keyframes progress-fill {
+  from { width: 0%; }
+  to { width: var(--progress-target, 100%); }
+}
+.animate-progress {
+  animation: progress-fill 1.2s steps(10) forwards;
+}
+
+/* ===== 保留的反馈动画 ===== */
+@keyframes star-pop {
+  0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+  70% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.star-anim-1 { animation: star-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; opacity: 0; }
+.star-anim-2 { animation: star-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards; opacity: 0; }
+.star-anim-3 { animation: star-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards; opacity: 0; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
+  20%, 40%, 60%, 80% { transform: translateX(6px); }
+}
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes pulse-scale {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.pulse-scale {
+  animation: pulse-scale 0.3s ease-in-out;
 }
