@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- 🖼️ **截图分享（保存成绩卡到本地）**：通关结算页「分享成绩」升级为生成一张 8-bit 风格成绩卡图片并保存到本地。纯 Canvas 手绘（零依赖），包含主题/章节关卡/星星/用时/品牌标识，支持桌面 Chrome `download`、iOS Safari `share(files)`、`window.open` 长按保存、文本复制四级回退。
+- 📦 新增 `src/lib/shareCard.ts`：纯 Canvas 成绩卡绘制 + 导出/保存工具（`drawScoreCard` + `saveScoreCard`，含 iOS 回退链）。
+- 🎉 **内容扩展至 80 关 / 7 章节**：全量替换关卡数据为用户精修版 80 关——童年物件🌱 / 网络文化📱 / 文化考古🏛️ / 地理人文🗺️ / 文化记忆📺 / 当代生活💼 / 硬核挑战🔥（解锁星数 0/15/30/45/60/75/90）。
+
+### Changed
+
+- 🗂️ 章节图标统一为纯 emoji 渲染：`page.tsx` 移除 `<img>` 分支、`types.ts` 移除 `Chapter.icon` 字段。
+- 🔢 `useProgress` 兜底默认值 `DEFAULT_TOTAL` 从 40 改为 80，与 `levels-index.json.totalLevels` 对齐。
+- 📤 通关结算页分享按钮文案改为「保存成绩卡」，含 loading 状态。
+
 ### Added (本次升级)
 
 - 🎨 **8-bit 像素复古视觉系统（Retro-Brutalism）**：米色底 + 暗红主色 + 纯黑硬阶梯阴影（`4px 4px 0`）+ 直角无圆角 + 按下下沉 2px 物理反馈 + 扫描线质感，统一首页/棋盘/结算/弹窗。
@@ -75,7 +87,7 @@ All notable changes to this project will be documented in this file.
 
 ### Known Issues
 
-- ⚠️ 分享为文本分享，截图分享尚未实现
+- ✅ 截图分享已实现（纯 Canvas 成绩卡保存到本地）
 - ⚠️ 像素中文字体依赖 Google Fonts（ZCOOL KuaiLe），离线环境回退到本地黑体字族
 
 ## [0.1.0] - 2026-06-17

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLevel } from '@/hooks/useLevel'
 import { useGameState } from '@/hooks/useGameState'
@@ -27,6 +27,9 @@ export default function PlayLevel({ levelNum }: Props) {
 
   const startTimeRef = useRef<number>(Date.now())
   const [elapsed, setElapsed] = useState(0)
+  // 切关过渡：点击「下一关」后先卸载结算页/Confetti（释放 WebGL），再跳路由，
+  // 避免 WebGL 销毁与新页面挂载挤在同一帧导致点击卡顿/无响应
+  const [leaving, setLeaving] = useState(false)
 
   // 关卡未解锁则回首页。
   // 必须等 hydrated（存档已从 localStorage 读出）后再判定：
@@ -61,7 +64,7 @@ export default function PlayLevel({ levelNum }: Props) {
   }, [state.status])
 
   // 通关 → 下一关；失败 → 原地重置当前关
-  const handleContinue = () => {
+  const handleContinue = useCallback(() => {
     if (state.status === 'won') {
       // 强制排除当前关，避免 push 到相同 URL 而页面无变化
       const next = getNextLevel(undefined, levelNum)
@@ -72,13 +75,18 @@ export default function PlayLevel({ levelNum }: Props) {
           startTimeRef.current = Date.now()
         }
       } else {
-        router.push(`/play/${next}`)
+        // 先卸载结算页 + Confetti（同步释放 WebGL context），
+        // 下一帧再 push 路由，把重活分散到两帧，消除点击瞬卡
+        setLeaving(true)
+        requestAnimationFrame(() => {
+          router.push(`/play/${next}`)
+        })
       }
     } else if (level) {
       initLevel(level)
       startTimeRef.current = Date.now()
     }
-  }
+  }, [state.status, getNextLevel, levelNum, level, initLevel, router])
 
   if (error) {
     return (
@@ -153,8 +161,8 @@ export default function PlayLevel({ levelNum }: Props) {
         onComplete={clearLastSolved}
       />
 
-      {/* 结果屏 */}
-      {(state.status === 'won' || state.status === 'lost') && (
+      {/* 结果屏（leaving 时先卸载，释放 Confetti 的 WebGL context 再跳关） */}
+      {!leaving && (state.status === 'won' || state.status === 'lost') && (
         <ResultScreen
           level={level}
           won={state.status === 'won'}

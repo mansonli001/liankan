@@ -1,8 +1,10 @@
 'use client'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { Level } from '@/lib/types'
 import { MISTAKE_RESULT_COPY } from '@/lib/copy'
+import { saveScoreCard } from '@/lib/shareCard'
 import Confetti from './Confetti'
 
 interface ResultScreenProps {
@@ -15,6 +17,7 @@ interface ResultScreenProps {
 
 export function ResultScreen({ level, won, mistakes, timeSeconds = 0, onContinue }: ResultScreenProps) {
   const router = useRouter()
+  const [sharing, setSharing] = useState(false)
   const stars = won ? (mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1) : 0
   const mins = Math.floor(timeSeconds / 60)
   const secs = timeSeconds % 60
@@ -89,19 +92,35 @@ export function ResultScreen({ level, won, mistakes, timeSeconds = 0, onContinue
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8 }}
-              onClick={() => {
-                const text = `我在拾光连连看游戏中通关了第${level.chapter}章第${level.level}关，获得了${stars}颗星！`
-                if (navigator.share) {
-                  navigator.share({ title: '拾光连连看', text })
-                } else {
-                  navigator.clipboard.writeText(text)
-                  alert('已复制到剪贴板')
+              disabled={sharing}
+              onClick={async () => {
+                setSharing(true)
+                try {
+                  await saveScoreCard({
+                    chapter: level.chapter,
+                    chapterName: level.chapterName,
+                    level: level.level,
+                    theme: level.theme,
+                    stars,
+                    timeSeconds,
+                  })
+                } catch {
+                  // 兜底：文本复制
+                  const text = `我在拾光连连看中通关了第${level.chapter}章第${level.level}关「${level.theme}」，获得了${stars}颗星！`
+                  try {
+                    await navigator.clipboard.writeText(text)
+                    alert('成绩已复制到剪贴板')
+                  } catch {
+                    alert(text)
+                  }
+                } finally {
+                  setSharing(false)
                 }
               }}
-              className="w-full py-3 bg-surface-container-lowest border-[3px] border-ink shadow-pixel pixel-shadow-active flex items-center justify-center gap-2 mb-4 font-mono text-pixel-sm text-on-surface"
+              className="w-full py-3 bg-surface-container-lowest border-[3px] border-ink shadow-pixel pixel-shadow-active flex items-center justify-center gap-2 mb-4 font-mono text-pixel-sm text-on-surface disabled:opacity-50"
             >
-              <span className="text-base">📤</span>
-              <span>分享成绩</span>
+              <span className="text-base">{sharing ? '⏳' : '📤'}</span>
+              <span>{sharing ? '生成中...' : '保存成绩卡'}</span>
             </motion.button>
           )}
 

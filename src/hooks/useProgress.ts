@@ -7,7 +7,7 @@ import { makeSeed, seededShuffle } from '@/lib/rng'
 const STORAGE_KEY = 'liankan_progress'
 const DAILY_MAX = 30
 const RECENT_CAP = 5
-const DEFAULT_TOTAL = 40
+const DEFAULT_TOTAL = 80
 
 function getTodayStr(): string {
   const now = new Date()

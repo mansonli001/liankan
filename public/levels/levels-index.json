@@ -1,39 +1,93 @@
 {
-  "totalLevels": 40,
+  "totalLevels": 80,
   "chapters": [
     {
       "id": 1,
       "name": "童年物件",
-      "emoji": "🎮",
-      "levels": [1, 10],
+      "emoji": "🌱",
+      "levels": [
+        1,
+        10
+      ],
       "unlockStars": 0
     },
     {
       "id": 2,
-      "name": "校园记忆",
-      "emoji": "📚",
-      "levels": [11, 20],
-      "unlockStars": 30
+      "name": "网络文化",
+      "emoji": "📱",
+      "levels": [
+        11,
+        20
+      ],
+      "unlockStars": 15
     },
     {
       "id": 3,
-      "name": "流行文化",
-      "emoji": "🎬",
-      "levels": [21, 30],
-      "unlockStars": 60
+      "name": "文化考古",
+      "emoji": "🏛️",
+      "levels": [
+        21,
+        30
+      ],
+      "unlockStars": 30
     },
     {
       "id": 4,
-      "name": "生活琐事",
-      "emoji": "🏠",
-      "levels": [31, 40],
+      "name": "地理人文",
+      "emoji": "🗺️",
+      "levels": [
+        31,
+        40
+      ],
+      "unlockStars": 45
+    },
+    {
+      "id": 5,
+      "name": "文化记忆",
+      "emoji": "📺",
+      "levels": [
+        41,
+        50
+      ],
+      "unlockStars": 60
+    },
+    {
+      "id": 6,
+      "name": "当代生活",
+      "emoji": "💼",
+      "levels": [
+        51,
+        60
+      ],
+      "unlockStars": 75
+    },
+    {
+      "id": 7,
+      "name": "硬核挑战",
+      "emoji": "🔥",
+      "levels": [
+        61,
+        80
+      ],
       "unlockStars": 90
     }
   ],
   "milestones": [
-    { "at": 5, "text": "初次尝试" },
-    { "at": 10, "text": "渐入佳境" },
-    { "at": 20, "text": "熟能生巧" },
-    { "at": 30, "text": "炉火纯青" }
+    {
+      "at": 5,
+      "text": "手感来了！"
+    },
+    {
+      "at": 10,
+      "text": "今日过半，继续冲！"
+    },
+    {
+      "at": 20,
+      "text": "20关达成！专注力满级"
+    },
+    {
+      "at": 30,
+      "text": "今日30关全通！🏆"
+    }
   ]
 }

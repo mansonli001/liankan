@@ -18,9 +18,13 @@ export default function Confetti() {
       canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null
     if (!gl) return // 无 WebGL：静默降级
 
+    // 限制渲染分辨率：彩带不需要 retina 级清晰度，按 0.6 倍像素渲染可大幅降低 GPU 片元负载
+    const RENDER_SCALE = 0.6
     function syncSize() {
-      const w = canvas!.clientWidth || window.innerWidth
-      const h = canvas!.clientHeight || window.innerHeight
+      const cssW = canvas!.clientWidth || window.innerWidth
+      const cssH = canvas!.clientHeight || window.innerHeight
+      const w = Math.max(1, Math.round(cssW * RENDER_SCALE))
+      const h = Math.max(1, Math.round(cssH * RENDER_SCALE))
       if (canvas!.width !== w || canvas!.height !== h) {
         canvas!.width = w
         canvas!.height = h
@@ -44,7 +48,7 @@ float random(vec2 st){ return fract(sin(dot(st.xy, vec2(12.9898,78.233)))*43758.
 void main(){
   vec2 uv = gl_FragCoord.xy / u_resolution.xy;
   vec3 color = vec3(0.0);
-  for(int i=0;i<48;i++){
+  for(int i=0;i<28;i++){
     float t = u_time * 0.9;
     float id = float(i);
     vec2 pos = vec2(random(vec2(id,1.0)), 1.2 - fract(t + random(vec2(id,2.0))));
@@ -96,14 +100,26 @@ void main(){
 
     let raf = 0
     const start = performance.now()
+    const MAX_DURATION = 4000 // 彩带飘完即停，约 4 秒后停止渲染，释放 GPU，避免长期空烧
+    const FRAME_INTERVAL = 1000 / 30 // 节流到 30fps，肉眼无差但 GPU 负载减半
+    let lastFrame = 0
     const render = (now: number) => {
+      const elapsed = now - start
+      // 到时长上限：清空画布并停止渲染循环（不再排下一帧）
+      if (elapsed > MAX_DURATION) {
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        return
+      }
+      raf = requestAnimationFrame(render)
+      // 帧率节流：未到间隔则跳过本次绘制
+      if (now - lastFrame < FRAME_INTERVAL) return
+      lastFrame = now
       if (typeof ResizeObserver === 'undefined') syncSize()
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT)
-      if (uTime) gl.uniform1f(uTime, (now - start) * 0.001)
+      if (uTime) gl.uniform1f(uTime, elapsed * 0.001)
       if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-      raf = requestAnimationFrame(render)
     }
     raf = requestAnimationFrame(render)
 
